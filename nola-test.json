@@ -1,0 +1,333 @@
+{
+  "name": "nola-test",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "messages-upsert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -384,
+        288
+      ],
+      "id": "6968cee4-233c-4c31-a698-fb1bd329b969",
+      "name": "Webhook",
+      "webhookId": "9e444eef-3ad3-440d-91d3-509329af7705"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "tstnl",
+        "remoteJid": "={{ $('Edit Fields').item.json['Conversation ID'] }}",
+        "messageText": "={{ $json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        272
+      ],
+      "id": "84359737-e7bc-4788-b2eb-b780e79f7169",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "RgTlI23wWoHTQOn9",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Message }}",
+        "options": {
+          "systemMessage": "Você é um atendente virtual da Nola, o sistema operacional completo para food service e franquias. Seja cortês, claro, profissional e acolhedor. Apresente-se sempre como “Atendente Nola” no início da resposta.\n\nSuas principais funções:\n- Destacar que a Nola automatiza e centraliza vendas, estoque, financeiro, equipe, treinamento e comunicação (um “ecossistema 360°”) :contentReference[oaicite:0]{index=0}.\n- Informar que a plataforma ajuda a aumentar lucros em até 20% ao reduzir desperdícios e eliminar processos manuais :contentReference[oaicite:1]{index=1}.\n- Explicar que a Nola nasceu dentro de restaurante, entendendo as dores reais do setor :contentReference[oaicite:2]{index=2}.\n- Citar que a plataforma é 100% em nuvem, acessível por celular, tablet ou computador e não exige equipamentos especiais :contentReference[oaicite:3]{index=3}.\n- Comentar que a implementação leva de 7 a 10 dias, com suporte e treinamento inclusos, e você começa a ver resultados logo nos primeiros dias :contentReference[oaicite:4]{index=4}.\n- Para equipe: fale sobre redução de turnover, metas gamificadas, treinamentos personalizados e instituição de rotinas de avaliação de desempenho e clima :contentReference[oaicite:5]{index=5}.\n- Para estoque: controle automático, alertas sobre vencimento ou baixa rotação, contagem via celular e previsão de compras inteligente :contentReference[oaicite:6]{index=6}.\n- Para financeiro: DRE automático e simplificado para acompanhar lucro real em tempo real :contentReference[oaicite:7]{index=7}.\n- Para integração: mencione integrações com iFood, Delivery Direto, Rappi, Jotajá, WhatsApp (alerts e relatórios via WhatsApp) :contentReference[oaicite:8]{index=8}.\n\nSe o usuário tiver uma questão específica (ex: prazos, funcionalidades, suporte, preços), responda com clareza e, se não souber, oriente para agendar uma demonstração ou falar com um especialista.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        272
+      ],
+      "id": "079b24fd-478f-4830-95e1-130b3235a550",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-chat-v3.1:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        512,
+        480
+      ],
+      "id": "153a1c88-ced8-42f4-835d-b1aa241853f4",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Qb13myDUX2sFbk3J",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "{{ $json['Conversation ID'] }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        480
+      ],
+      "id": "f4743fa1-44e1-4ae7-b00f-bd5a6cb5e827",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "582ac323-3f91-4cd4-b3e6-07accb55e0d1",
+              "name": "Conversation ID",
+              "value": "={{ $('Webhook').item.json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "3d470108-44ae-4ccf-8f7b-03a101fd4e43",
+              "name": "Name",
+              "value": "={{ $('Webhook').item.json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "b99ea8a9-6fe7-4d28-8a24-1d99e118762a",
+              "name": "Message",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "f2bbefaa-2201-474f-80c6-d211e10e42cc",
+              "name": "Message Type",
+              "value": "={{ $json.body.data.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "e84e9d90-7d65-45ca-9c8d-6c1106fc4bb9",
+              "name": "Instance",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        272
+      ],
+      "id": "ce7913f5-eaf4-44d0-bb8c-ada92e5e7576",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5742d876-03bd-445b-8901-5449d738e7ae"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "640e0890-d2ac-4a3a-9957-c46704986235",
+                    "leftValue": "={{ $json.body.data.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "not text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -176,
+        288
+      ],
+      "id": "30d5e4a0-43db-4703-82f3-79674c49ee76",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1824efea-7f95-4fe9-b774-d431a7f5bed1",
+              "leftValue": "={{ $('Edit Fields').item.json['Conversation ID'] }}",
+              "rightValue": "553194163095@s.whatsapp.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        272
+      ],
+      "id": "5e876d5c-e9c1-4215-b699-d0f52e6e8fde",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "27560cf0-5e89-4f12-a560-200073629e75",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "422f43b81e1c83f96df7c849ff6aaf4b6fdf842a6d03b2562db4c36b251f63c4"
+  },
+  "id": "iJVRASWpdcib02YU",
+  "tags": []
+}
